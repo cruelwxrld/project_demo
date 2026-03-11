@@ -1,0 +1,124 @@
+<!-- main/templates/main/product_form.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{% if action == 'add' %}Добавление товара{% else %}Редактирование товара{% endif %}</title>
+    <style>
+        body { font-family: 'Times New Roman', serif; margin: 20px; }
+        .header { border: 2px solid black; padding: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .form-container { border: 2px solid black; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 8px; border: 1px solid black; font-family: 'Times New Roman', serif; box-sizing: border-box; }
+        textarea { height: 100px; resize: vertical; }
+        button { padding: 10px 20px; border: 2px solid black; background: white; cursor: pointer; margin-right: 10px; }
+        button:hover { background: #f0f0f0; }
+        .messages { margin-bottom: 15px; }
+        .message { border: 2px solid black; padding: 8px; margin-bottom: 5px; }
+        a { color: black; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Магазин обуви</h1>
+        <div>
+            <a href="{% url 'main:index' %}">Назад к товарам</a>
+        </div>
+    </div>
+
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="message">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="form-container">
+        <h2>{% if action == 'add' %}Добавление нового товара{% else %}Редактирование товара{% endif %}</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Наименование товара:</label>
+                <input type="text" name="name" value="{{ product.name|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Категория:</label>
+                <select name="category">
+                    <option value="">Выберите категорию</option>
+                    {% for category in categories %}
+                    <option value="{{ category.id }}" {% if product.category_id == category.id %}selected{% endif %}>{{ category.category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Описание товара:</label>
+                <textarea name="description">{{ product.description|default:'' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Производитель:</label>
+                <select name="manufacturer">
+                    <option value="">Выберите производителя</option>
+                    {% for manufacturer in manufacturers %}
+                    <option value="{{ manufacturer.id }}" {% if product.manufacturer_id == manufacturer.id %}selected{% endif %}>{{ manufacturer.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Поставщик:</label>
+                <select name="supplier">
+                    <option value="">Выберите поставщика</option>
+                    {% for supplier in suppliers %}
+                    <option value="{{ supplier.id }}" {% if product.supplier_id == supplier.id %}selected{% endif %}>{{ supplier.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Цена (₽):</label>
+                <input type="number" name="price" step="0.01" min="0" value="{{ product.price|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Единица измерения:</label>
+                <select name="unit">
+                    <option value="">Выберите единицу</option>
+                    {% for unit in units %}
+                    <option value="{{ unit.id }}" {% if product.unit_id == unit.id %}selected{% endif %}>{{ unit.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Количество на складе:</label>
+                <input type="number" name="amount" min="0" value="{{ product.amount|default:'0' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Скидка (%):</label>
+                <input type="number" name="discount" min="0" max="100" value="{{ product.discount|default:'0' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Фото товара:</label>
+                <input type="file" name="photo" accept="image/*">
+                {% if product.photo %}
+                <p>Текущее фото: {{ product.photo }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <button type="submit">Сохранить</button>
+                <button type="button" onclick="location.href='{% url 'main:index' %}'">Отмена</button>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
